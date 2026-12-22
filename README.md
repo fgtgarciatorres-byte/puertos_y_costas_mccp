@@ -26,6 +26,7 @@ No necesita compilación ni servidor.
 ## Datos
 
 - Series SIMAR y ajustes extremales de boyas: Puertos del Estado. Sus condiciones no permiten ceder a terceros las series descargadas: no las subas a este repositorio.
+- Batimetría de Salinetas: perfil deducido del Modelo Topobatimétrico (Gobierno de Canarias, GRAFCAN) y de EMODnet Bathymetry (datos del IHM). Error de 2 a 3 m; no sustituye a un levantamiento.
 - Costa: Natural Earth 1:10m, dominio público.
 
 ## Límites
