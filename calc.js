@@ -142,7 +142,7 @@ function rotura(c) {
   if (HoR) p.push(['Tanteo de olas menores', 'H0 = Hs,ext − n·ΔH hasta que el pie quede dentro del IR', `ΔH = ${f(c.dH || .25)} m`, 'H0 = ' + f(HoR) + ' m']);
   r.forEach((q, i) => p.push([`Iteración ${i}`, i ? 'Hᵢ = H0·Kr·Ks·Kd en dbmax anterior' : 'Hb = H0·(Hb/H0′) [7-3]; IR [7-2]', i ? `${f(r[0].H)}·${f(q.Kr, 3)}·${f(q.Ks, 3)}·${f(Kd)} = ${f(q.H)} m → Hb = ${f(q.Hb)} m` : `H = ${f(q.H)} m → Hb = ${f(q.Hb)} m`, `IR ${f(q.dmin)}–${f(q.dmax)} m`]));
   p.push(['Posición del pie del talud', 'ds > dbmax: no rotura · dentro: rotura · ds < dbmin: ola rota', `ds = ${f(ds)}; IR = ${f(u.dmin)}–${f(u.dmax)}`, { no: 'NO ROTURA', rotura: 'ROTURA', rota: 'OLA ROTA' }[tipo]]);
-  return { ds, Hnr, k, HbM, H0M, Hg, series, it: r, IR: [u.dmin, u.dmax], ir0: series[0].it[series[0].it.length - 1], s0, HoR, H, tipo, o, p, Ho1 };
+  return { i: c, ds, Hnr, k, HbM, H0M, Hg, series, it: r, IR: [u.dmin, u.dmax], ir0: series[0].it[series[0].it.length - 1], s0, HoR, H, tipo, o, p, Ho1 };
 }
 /* Goda: Hs y Hmáx dentro de la zona de rompientes (apuntes, Tema 4-II) */
 function godaSurf(H0p, T, h, m, Ks) {
@@ -189,7 +189,7 @@ function manto(q) {
   else if (q.pz === 'tet') { Ns = (3.75 * q.Nod ** .5 / N ** .25 + .85) * s ** -.2; nom = 'Van der Meer (tetrápodos)'; pp = [['Número de estabilidad', 'Ns = (3,75·Nod^0,5/N^0,25 + 0,85)·som^−0,2', `Nod = ${f(q.Nod)}; N = ${N}`, f(Ns, 3)]]; if (Math.abs(q.cot - 1.5) > .01) av = 'Ensayada solo con cot α = 1,5.'; }
   else if (q.pz === 'acr') { Ns = 3.7 / 1.5; nom = 'Van der Meer (acrópodos)'; pp = [['Número de estabilidad', 'Ns = 3,7/1,5 (inicio de avería con margen 1,5; no está en los apuntes)', '', f(Ns, 3)]]; }
   if (Ns) { const Dn = q.H / (D * Ns), W0 = q.gam * Dn ** 3, W = W0 * (q.morro ? 1.5 : 1); out.push({ n: nom, W, Ns, av, p: [['Peralte y ξm', 'som = 2πHs/(g·Tm²); ξm = tanα/√som', `Hs = ${f(q.H)}; Tm = ${f(q.Tm)}`, `${f(s, 4)}; ${f(xi)}`], ...pp, ['Diámetro nominal', 'Dn = Hs/(Δ·Ns)', `${f(q.H)}/(${f(D, 3)}·${f(Ns, 3)})`, f(Dn) + ' m'], ['Peso', 'W = γ·Dn³' + (q.morro ? '·1,5 (morro)' : ''), `${f(q.gam)}·${f(Dn)}³`, f(W) + ' t']] }); }
-  return { l: out, A, D, R, a, s, xi, may };
+  return { i: q, fam, Nb, Nr, qb, qr, K, l: out, A, D, R, a, s, xi, may };
 }
 /* q añade: W adoptado, capas, ds, marea, H, b,hf,e,tm (espaldón), nB, cAc, cRc, gh, ge */
 function seccion(q) {
@@ -201,7 +201,7 @@ function seccion(q) {
     ['Manto secundario', 'W2 = W/10', `${f(q.W)}/10`, `${f(W2)} t; e = ${f(e2)} m`], ['Manto terciario', 'W3 = W2/15', `${f(W2)}/15`, `${f(W3 * 1000, 0)} kg; e = ${f(e3)} m`],
     ['Berma de coronación', 'B = n·kΔ·Dn', `${q.nB}·${f(P.k)}·${f(Dn)}`, f(B) + ' m'], ['Cota del manto', 'Ac = PMVE + c·H', `${f(q.marea)} + ${f(q.cAc)}·${f(q.H)}`, '+' + f(q.marea + Ac) + ' m'], ['Cota del espaldón', 'Rc = PMVE + c·H', `${f(q.marea)} + ${f(q.cRc)}·${f(q.H)}`, '+' + f(q.marea + Rc) + ' m'],
     ['Berma de pie (Gerding)', 'Hs/(Δ·Dn) = (0,24·hb/Dn + 1,6)·Nod^0,15', `hb = ${f(hbz)} m; Nod = 0,5`, `Dn = ${f(Db)} m; ${f(Wb)} t`]];
-  return { Dn, D, e1, W2, D2, e2, W3, D3, e3, B, Ac, Rc, Db, Wb, hbz, hbm: Math.max(2 * Db, 1), Bb: 3 * Db, p };
+  return { i: q, Dn, D, e1, W2, D2, e2, W3, D3, e3, B, Ac, Rc, Db, Wb, hbz, hbm: Math.max(2 * Db, 1), Bb: 3 * Db, p };
 }
 /* Superficie libre sobre el talud */
 const STAM = { '0.1': [1.12, 1.34, .55, 2.58], '1': [1.01, 1.24, .48, 2.15], '2': [.96, 1.17, .46, 1.97], '5': [.86, 1.05, .44, 1.68], '10': [.77, .94, .42, 1.45], 's': [.72, .88, .41, 1.35] };
@@ -218,7 +218,7 @@ function funcional(q) { // q: H,Tm,Tp,cot,P,pz,gr,beta,larga,ds,Ac,Rc,Dn,B,secB
   const Q = [{ n: 'Owen (cota del manto)', v: qO * 1000, f: 'q = g·Hs·Tm·a·e^(−b·(Rc/Hs)·√(som/2π)/γr)', s: `a = ${f(oa, 4)}; b = ${f(ob, 1)}; Rc = ${f(q.Ac)}` }, { n: 'Bradbury, Allsop y Stephens', v: qB * 1000, f: 'q = g·Hs·Tm·a·[(Rc/Hs)²·√(som/2π)]^−b', s: `a = ${fe(ba)}; b = ${f(bb)}; Rc = ${f(q.Rc)}` }, { n: 'Van der Meer y Janssen', v: qJ * 1000, f: xp < 2 ? 'q = 0,06·√(gHs³)·√(tanα/sop)·e^(−5,2·…)' : 'q = 0,2·√(gHs³)·e^(−2,6·Rc/(Hs·γ))', s: `γ = ${f(G)}; Rc = ${f(q.Rc)}` }, { n: 'Van der Meer y de Waal', v: qW * 1000, f: 'q = 8·10⁻⁵·√(gHs³)·e^(3,1·(Ru2% − Rc)/Hs)', s: `Ru2% = ${f(ru2)}; Rc = ${f(q.Rc)}` }];
   const rh = q.Rc / H, c1 = rh <= -1.13 ? .8 : rh <= 1.2 ? .46 - .3 * rh : .1, b = -5.42 * sp + .0323 * H / q.Dn - .0017 * (q.B / q.Dn) ** 1.84 + .51, c2 = Math.min(.75, Math.max(.075, (.031 * H / q.Dn - .24) * q.Rc / q.Dn + b)), cB = Math.min(1, .1 * xm * xm), cS = .6 * xm * xm / (6.6 + xm * xm);
   const C = [{ n: 'Transmisión, Van der Meer', v: c1, f: 'Ct = 0,46 − 0,3·Rc/Hs, entre 0,10 y 0,80', s: `Rc/Hs = ${f(rh)}` }, { n: "Transmisión, d'Angremond", v: c2, f: 'Ct = (0,031·Hs/Dn − 0,24)·Rc/Dn + b', s: `b = ${f(b, 3)}; límites 0,075–0,75` }, { n: 'Reflexión, Seelig y Ahrens', v: cS, f: 'CR = 0,6·ξ²/(6,6 + ξ²)', s: `ξ = ${f(xm)}` }, { n: 'Reflexión, Battjes (talud liso)', v: cB, f: 'CR = 0,1·ξ² ≤ 1', s: `ξ = ${f(xm)}` }];
-  return { R, Q, C, ru2, xm, xp, G, sm, sp };
+  return { i: q, gb, gh, gr, oa, ob, ba, bb, R, Q, C, ru2, xm, xp, G, sm, sp };
 }
 /* Espaldón en L. Cotas respecto al nivel de cálculo. q: H,Tm,ds,cot,beta,Ac,Bb(berma),nB, zc, b,hf,e,tm,gh(t/m3),gw,mu, ru2,gr */
 function espaldon(q) {
@@ -239,14 +239,14 @@ function espaldon(q) {
   const l0 = L0(q.Tm), rr = q.gr * Ru / top, dd = Math.max(0, top - q.Ac) / q.hf, sq = Math.sqrt(l0 / q.Bb), t1 = Math.max(0, -1.25 + 1.8 * rr + .82 * dd + .16 * sq), t2 = Math.max(0, -.6 + .4 * rr + .27 * dd + .16 * sq - 1.03 * q.zc / q.hf), FP = .5 * rg * q.hf ** 2 * t1 * t1, UP = .5 * rg * q.hf * q.b * t2 * t2;
   cs('Pedersen (expresión de los apuntes)', FP, FP * q.hf / 2, UP, 2 * q.b / 3, [1.2, 1.4], [['Fuerza horizontal', '0,5·ρg·hf²·(−1,25 + 1,80·γf·Ru/Rc + 0,82·(Rc−Ac)/hf + 0,16·√(L0/Ba))²', `γf·Ru/Rc = ${f(rr)}; paréntesis = ${f(t1, 3)}`, f(FP, 1) + ' kN/m'], ['Subpresión', '0,5·ρg·hf·Be·(−0,6 + 0,40·γf·Ru/Rc + 0,27·(Rc−Ac)/hf + 0,16·√(L0/Ba) − 1,03·Wc/hf)²', `paréntesis = ${f(t2, 3)}`, f(UP, 1) + ' kN/m'], ['Brazo', 'los apuntes no lo dan: se adopta hf/2', '', f(q.hf / 2) + ' m']]);
   const lim = interp([-.75, -.5, -.25, 0, .25, .5, .75], [4, 3.2, 2.3, 1.4, .95, .5, 0], q.Ac / q.H), Hx = 1.5 * q.H;
-  return { l: out, Wt, xg, area, top, s, Ru, P1, P2, apl: { ok: q.Bb / q.H >= lim && xi > 3, lim, xi, bh: q.Bb / q.H }, iri: { ft: (q.Ac + (q.marea || 0)) / Hx, fc: top / Hx } };
+  return { i: q, L, mu, emp, Mst, l: out, Wt, xg, area, top, s, Ru, P1, P2, apl: { ok: q.Bb / q.H >= lim && xi > 3, lim, xi, bh: q.Bb / q.H }, iri: { ft: (q.Ac + (q.marea || 0)) / Hx, fc: top / Hx } };
 }
 
 /* ---------- Dique vertical ---------- */
 /* Tanimoto: tamaño de la protección de la banqueta. hp = profundidad de cimentación */
 function tanimoto(q) { // Hs,T,hp,BM,ge,gw
   const L = onda(q.T, q.hp).L, x = 4 * PI * q.hp / L, k = x / Math.sinh(x) * Math.sin(2 * PI * q.BM / L) ** 2, k3 = Math.cbrt(Math.max(k, 1e-6)), v = 1.3 * (1 - k) / k3 * q.hp / q.Hs + 1.8 * Math.exp(-1.5 * (1 - k) ** 2 / k3 * q.hp / q.Hs), Ns = Math.max(1.8, v), D = q.ge / q.gw - 1, Dn = q.Hs / (D * Ns), W = q.ge * Dn ** 3;
-  return { L, k, Ns, Dn, W, p: [['κ', '(4πh′/L′)/senh(4πh′/L′)·sen²(2πBM/L′)', `h′ = ${f(q.hp)}; L′ = ${f(L, 1)}; BM = ${f(q.BM)}`, f(k, 4)], ['Número de estabilidad', 'Ns = máx{1,8; 1,3·(1−κ)/κ^⅓·h′/Hs + 1,8·e^(−1,5·(1−κ)²/κ^⅓·h′/Hs)}', '', f(Ns)], ['Escollera de protección', 'Dn50 = Hs/(Δ·Ns); W = γ·Dn³', `${f(q.Hs)}/(${f(D, 3)}·${f(Ns)})`, `${f(Dn)} m; ${f(W)} t`]] };
+  return { i: q, L, k, Ns, Dn, W, p: [['κ', '(4πh′/L′)/senh(4πh′/L′)·sen²(2πBM/L′)', `h′ = ${f(q.hp)}; L′ = ${f(L, 1)}; BM = ${f(q.BM)}`, f(k, 4)], ['Número de estabilidad', 'Ns = máx{1,8; 1,3·(1−κ)/κ^⅓·h′/Hs + 1,8·e^(−1,5·(1−κ)²/κ^⅓·h′/Hs)}', '', f(Ns)], ['Escollera de protección', 'Dn50 = Hs/(Δ·Ns); W = γ·Dn³', `${f(q.Hs)}/(${f(D, 3)}·${f(Ns)})`, `${f(Dn)} m; ${f(W)} t`]] };
 }
 /* q: HD,Hs,T,beta,h,hp,d,hc,m,gw,BM,taka */
 function goda(q) {
@@ -254,7 +254,7 @@ function goda(q) {
   let aI = 0; if (q.taka) { const d11 = .93 * (q.BM / L - .12) + .36 * ((q.h - q.d) / q.h - .6), d22 = -.36 * (q.BM / L - .12) + .93 * ((q.h - q.d) / q.h - .6), d1 = d11 <= 0 ? 20 * d11 : 15 * d11, d2 = d22 <= 0 ? 4.9 * d22 : 3 * d22; aI = Math.min(2, q.HD / q.d) * (d2 <= 0 ? Math.cos(d2) / Math.cosh(d1) : 1 / (Math.cosh(d1) * Math.sqrt(Math.cosh(d2)))); }
   const as = Math.max(a2, aI), eta = .75 * (1 + b) * q.HD, p1 = .5 * (1 + b) * (a1 + as * b * b) * rg * q.HD, p3 = a3 * p1, hx = Math.min(eta, q.hc), p2 = eta > q.hc ? p1 * (1 - q.hc / eta) : 0, pu = .5 * (1 + b) * a1 * a3 * rg * q.HD;
   const Fh = .5 * (p1 + p3) * q.hp + .5 * (p1 + p2) * hx, Mh = (2 * p1 + p3) * q.hp ** 2 / 6 + .5 * (p1 + p2) * q.hp * hx + (p1 + 2 * p2) * hx ** 2 / 6;
-  return { L, hb, a1, a2, a3, aI, as, eta, p1, p2, p3, pu, Fh, Mh, hx, p: [['Profundidad de rotura', 'hb = hs + 5·Hs·tanθ', `${f(q.h)} + 5·${f(q.Hs)}·${f(q.m, 4)}`, f(hb) + ' m'], ['α1', '0,6 + 0,5·[(4πhs/L)/senh(4πhs/L)]²', `L = ${f(L, 1)} m`, f(a1, 3)], ['α2', 'mín{(hb−d)/(3hb)·(HD/d)²; 2d/HD}', `d = ${f(q.d)}; HD = ${f(q.HD)}`, f(a2, 3)], ['α3', '1 − (h′/hs)·[1 − 1/cosh(2πhs/L)]', `h′ = ${f(q.hp)}`, f(a3, 3)], ...(q.taka ? [['αI (Takahashi)', 'αI = αI0·αI1; α* = máx(α2, αI)', `BM/L = ${f(q.BM / L, 3)}; d/h = ${f(q.d / q.h)}`, f(aI, 3)]] : []), ['Altura de presión', 'η* = 0,75·(1 + cosβ)·HD', '', f(eta) + ' m'], ['p1', '0,5·(1+cosβ)·(α1 + α*·cos²β)·ρg·HD', `α* = ${f(as, 3)}`, f(p1, 1) + ' kN/m²'], ['p2', 'p1·(1 − hc/η*)', `hc = ${f(q.hc)}`, f(p2, 1) + ' kN/m²'], ['p3', 'α3·p1', '', f(p3, 1) + ' kN/m²'], ['pu', '0,5·(1+cosβ)·α1·α3·ρg·HD', '', f(pu, 1) + ' kN/m²'], ['Fuerza horizontal', '½(p1+p3)·h′ + ½(p1+p2)·hc*', '', f(Fh, 0) + ' kN/m'], ['Momento en la base', '⅙(2p1+p3)h′² + ½(p1+p2)h′hc* + ⅙(p1+2p2)hc*²', '', f(Mh, 0) + ' kN·m/m']] };
+  return { i: q, L, hb, a1, a2, a3, aI, as, eta, p1, p2, p3, pu, Fh, Mh, hx, p: [['Profundidad de rotura', 'hb = hs + 5·Hs·tanθ', `${f(q.h)} + 5·${f(q.Hs)}·${f(q.m, 4)}`, f(hb) + ' m'], ['α1', '0,6 + 0,5·[(4πhs/L)/senh(4πhs/L)]²', `L = ${f(L, 1)} m`, f(a1, 3)], ['α2', 'mín{(hb−d)/(3hb)·(HD/d)²; 2d/HD}', `d = ${f(q.d)}; HD = ${f(q.HD)}`, f(a2, 3)], ['α3', '1 − (h′/hs)·[1 − 1/cosh(2πhs/L)]', `h′ = ${f(q.hp)}`, f(a3, 3)], ...(q.taka ? [['αI (Takahashi)', 'αI = αI0·αI1; α* = máx(α2, αI)', `BM/L = ${f(q.BM / L, 3)}; d/h = ${f(q.d / q.h)}`, f(aI, 3)]] : []), ['Altura de presión', 'η* = 0,75·(1 + cosβ)·HD', '', f(eta) + ' m'], ['p1', '0,5·(1+cosβ)·(α1 + α*·cos²β)·ρg·HD', `α* = ${f(as, 3)}`, f(p1, 1) + ' kN/m²'], ['p2', 'p1·(1 − hc/η*)', `hc = ${f(q.hc)}`, f(p2, 1) + ' kN/m²'], ['p3', 'α3·p1', '', f(p3, 1) + ' kN/m²'], ['pu', '0,5·(1+cosβ)·α1·α3·ρg·HD', '', f(pu, 1) + ' kN/m²'], ['Fuerza horizontal', '½(p1+p3)·h′ + ½(p1+p2)·hc*', '', f(Fh, 0) + ' kN/m'], ['Momento en la base', '⅙(2p1+p3)h′² + ½(p1+p2)h′hc* + ⅙(p1+2p2)hc*²', '', f(Mh, 0) + ' kN·m/m']] };
 }
 function sainflou(H, T, h, hp, hc, gw) { const o = onda(T, h), k = 2 * PI / o.L, h0 = PI * H * H / o.L / Math.tanh(k * h), rg = gw * g, p2 = rg * H / Math.cosh(k * h), p1 = (p2 + rg * h) * (H + h0) / (h + H + h0), R = H + h0, hx = Math.min(R, hc), pt = p1 * (1 - hx / R), pb = p1 - (p1 - p2) * hp / h; return { h0, p1, p2, Fh: .5 * (p1 + pb) * hp + .5 * (p1 + pt) * hx, Mh: (2 * p1 + pb) * hp * hp / 6 + .5 * (p1 + pt) * hp * hx + (p1 + 2 * pt) * hx * hx / 6 }; }
 /* Geometría y pesos del cajón. q: B,Le,Hc(puntal),nx(manga),ny(eslora),te,ti,ts,z(zapata), gc,gf,gs, hsup(superestructura sobre cajón), be (ancho espaldón), Bl */

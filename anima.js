@@ -53,6 +53,12 @@ const Anima = (() => {
   function arranca() { ult = performance.now(); if (!raf && !pausa) raf = requestAnimationFrame(bucle); pinta(); const t = act && act.d && act.lectura?.(); if (t) lee(t); }
   const api = {
     set(id, d) { const e = E[id]; if (!e) return; e.d = d; const el = $('e-' + id); if (el) el.hidden = !d; if (!d) return; monta(e); e.pon?.(); e.W ? e.ajusta?.() : mide(e); if (act === e) arranca(); },
+    /* Fotograma en claro para el documento: segs de escena, sin alterar lo que se ve en pantalla */
+    foto(id, segs, iso) {
+      const e = E[id]; if (!e || !e.d) return null; const v = { c: e.c, W: e.W, H: e.H, px: e.px, t: e.t, modo: e.modo, iso: e.iso }, cv = document.createElement('canvas'), q = 1.5; e.W = 1200; e.H = 500; e.px = q; cv.width = 1200 * q; cv.height = 500 * q;
+      try { e.c = cv.getContext('2d'); if (e.modo) e.modo = 'mar'; if (iso) e.iso = iso; e.t = 0; e.pon?.(); e.ajusta?.(); if (id === 'cajones') e.t = 0; const k = Math.ceil(segs / .05); for (let i = 0; i < k; i++) { e.t += segs / k; e.paso?.(segs / k); } C = DIA; e.c.setTransform(q, 0, 0, q, 0, 0); e.pinta(e.c, e.W, e.H); return cv.toDataURL('image/jpeg', .88); }
+      catch (er) { console.error(er); return null; } finally { Object.assign(e, v); e.ajusta && e.W && e.ajusta(); }
+    },
     show(id) { act = E[id] || null; if (!act) return; monta(act); botones(); mide(act); arranca(); }, E, avanza: (s, k = .05) => { for (let i = 0; i < s / k; i++) avanza(k); pinta(); const t = act.lectura?.(); if (t) lee(t); }, para() { pausa = true; botones(); }
   };
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => pinta()); new MutationObserver(() => pinta()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

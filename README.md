@@ -18,6 +18,9 @@ Herramienta web para estudiar Puertos y Costas: clima marítimo, propagación y 
 | `index.html` | Estructura y estilos |
 | `calc.js` | Motor de cálculo, sin interfaz |
 | `app.js` | Formularios, mapa, gráficos y memoria |
+| `documento.js` | Redacta la memoria por capítulos y la muestra en pantalla |
+| `libro.js` | Libro de Excel con las fórmulas del motor |
+| `ooxml.js` | Escribe .docx y .xlsx sin librerías externas y convierte las fórmulas en ecuaciones |
 | `anima.js` | Escenas animadas (canvas). Leen los resultados y no modifican el cálculo |
 | `simar.js` | Resultados de los puntos SIMAR 4038009 y 4040010 (ajustes y estadísticas, sin las series) |
 | `costa.js` | Línea de costa simplificada |
@@ -29,6 +32,10 @@ No necesita compilación ni servidor.
 - Series SIMAR y ajustes extremales de boyas: Puertos del Estado. Sus condiciones no permiten ceder a terceros las series descargadas: no las subas a este repositorio.
 - Batimetría de Salinetas: perfil deducido del Modelo Topobatimétrico (Gobierno de Canarias, GRAFCAN) y de EMODnet Bathymetry (datos del IHM). Error de 2 a 3 m; no sustituye a un levantamiento.
 - Costa: Natural Earth 1:10m, dominio público.
+
+## Documento
+
+El apartado *Documento* redacta la memoria para dique en talud, cajones o ambos, y la exporta a Word editable y a Excel. Lo marcado en amarillo lo completa el autor: función de la obra, plano en planta y alternativa elegida. En el Excel, las lecturas de ábaco y los valores iterativos son datos, no fórmulas: si cambia el temporal hay que repetir el cálculo en la herramienta.
 
 ## Animaciones
 
