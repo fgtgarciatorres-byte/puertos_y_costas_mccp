@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Taller de diques</title>
+<meta name="claude:search" content="Calculadora en español de clima marítimo y diques de abrigo para estudiar Puertos y Costas. Se elige el punto en un mapa de boyas, se carga un fichero de Portus y calcula régimen extremal, propagación y rotura, dique en talud con espaldón y dique vertical de cajones con Goda, con el desarrollo paso a paso. Aspecto de carta náutica: tierra ocre, mar azul y anotaciones magenta. También: calculadora de diques, ROM, oleaje.">
+<meta name="description" content="Clima marítimo, rotura, dique en talud y dique de cajones con el desarrollo paso a paso.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23cfe8f5' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23b8127a' d='M2 27 12 10h7l11 17z'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071a26);--ink:light-dark(#10222e,#e6eef2);--mut:light-dark(#4b606d,#9db2be);--sea:light-dark(#cfe8f5,#0d2d40);--sea2:light-dark(#9fd0ea,#164660);--land:light-dark(#f2dfa4,#5b4f2a);--rock:light-dark(#b9a883,#8d7f5f);--conc:light-dark(#c9ced1,#7d8a92);--mag:light-dark(#b8127a,#ff7cc4);--line:light-dark(#c3d2da,#29475a);--field:light-dark(#fff,#0b2433);--ok:light-dark(#0a6b52,#66d6b2);--bad:light-dark(#b3261e,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}h1{font-size:clamp(34px,5vw,48px)}h2{font-size:clamp(30px,4vw,40px)}h3{font-size:23px;margin:26px 0 8px}p{margin:8px 0;max-width:72ch}a{color:var(--mag)}
+.w{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mut)}td.n,th.n{text-align:right}
+input,select,button{font:inherit;color:inherit;min-height:44px}input,select{width:100%;font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:3px;padding:6px 9px}button{background:var(--sea);border:1px solid var(--sea2);border-radius:3px;padding:8px 14px;font-weight:600;cursor:pointer}button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:var(--bg)}:focus-visible{outline:3px solid var(--mag);outline-offset:1px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sea);padding:18px 0 14px}header p{margin:4px 0 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}nav .w{display:flex;gap:4px;overflow-x:auto}nav a{flex:none;padding:12px 12px;color:inherit;text-decoration:none;font-weight:600;border-bottom:4px solid transparent}nav a[aria-current]{border-color:var(--mag);color:var(--mag)}
+#res{background:var(--ink);color:var(--bg)}#res .w{display:flex;flex-wrap:wrap;gap:4px 26px;padding-block:9px;font-variant-numeric:tabular-nums}#res b{font-size:19px;margin-left:5px}
+section{padding:26px 0 60px}section h2{margin-bottom:14px}.fig{overflow-x:auto}.fig svg{min-width:620px}.rosa{max-width:440px}
+.g{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:26px 38px;align-items:start}@media(max-width:860px){.g{grid-template-columns:minmax(0,1fr)}#s-emplazamiento .g>div:last-child{order:-1}}
+.fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:end}.fs .full{grid-column:1/-1}.fs label{font-size:14px;font-weight:500;display:block;line-height:1.25}.fs label input,.fs label select{margin-top:4px}.fs small,.nota{color:var(--mut);font-size:14px;font-weight:400}
+.k{display:flex;flex-wrap:wrap;gap:12px 34px;margin:12px 0}.k div{line-height:1.15}.k b{display:block;font:700 34px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}.k span{font-size:14px;color:var(--mut)}.k .m b{color:var(--mag)}
+.si{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}.av{background:light-dark(#fbe3f1,#3a1530);padding:10px 14px;margin:12px 0;max-width:none;border-radius:3px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:500 13px Barlow,sans-serif}svg .t{fill:var(--mut)}svg .mg{fill:var(--mag);font-weight:700}
+details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;padding:9px 0;min-height:44px}
+.bar{display:grid;grid-template-columns:minmax(90px,210px) minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:7px 0}.bar i{display:block;height:20px;background:var(--sea2)}.bar i.on{background:var(--mag)}.bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 34px}
+#tr input,#tr select{min-width:78px}#mapa{cursor:crosshair;background:var(--sea);touch-action:manipulation}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:left!important;overflow-wrap:anywhere}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<header><div class="w"><h1>Taller de diques</h1><p>Del registro de la boya a la sección tipo: clima marítimo, rotura, dique en talud y dique de cajones, con el desarrollo a la vista.</p></div></header>
+<nav aria-label="Apartados"><div class="w"><a href="#emplazamiento">Emplazamiento</a><a href="#clima">Clima marítimo</a><a href="#rotura">Propagación y rotura</a><a href="#talud">Dique en talud</a><a href="#cajones">Dique de cajones</a><a href="#normativa">Normativa y memoria</a></div></nav>
+<div id="res" aria-live="polite"><div class="w" id="resw"></div></div>
+<main class="w">
+<section id="s-emplazamiento"><div class="g"><div><h2>Dónde va la obra</h2><p>Toca el mapa o elige un puerto. Las boyas se ordenan por distancia al punto.</p><div class="fs" id="f-emp"></div><div id="cerca"></div></div><div><div class="bt"><button id="v-can" type="button">Canarias</button><button id="v-pen" type="button">Península y Baleares</button></div><svg id="mapa" role="img" aria-label="Mapa de boyas y emplazamiento"></svg><p class="nota">Costa: Natural Earth 1:10m. Posiciones de boyas y puertos aproximadas; no sirve para navegar ni replantear.</p><div id="pedir"></div></div></div></section>
+<section id="s-clima" hidden><div class="g"><div><h2>Clima marítimo</h2><div class="fs" id="f-cli"></div><div id="carga"><h3>Fichero de Portus</h3><input type="file" id="fich" multiple accept=".csv,.txt,.dat,.tsv" aria-label="Ficheros de Portus"><p class="nota">Se admiten varios a la vez (otros periodos u otras variables). Se leen en tu navegador y no se envían a ningún sitio; al recargar la página hay que volver a cargarlos.</p><div class="bt"><button id="demo" type="button">Probar con serie sintética</button></div><div id="est"></div><div class="fs" id="f-col"></div></div><h3>Vida útil y riesgo</h3><div class="fs" id="f-rom"></div></div><div id="o-cli"></div></div></section>
+<section id="s-rotura" hidden><div class="g"><div><h2>Propagación y rotura</h2><div class="fs" id="f-pro"></div></div><div><h3 style="margin-top:0">Tramos de la obra</h3><div class="scroll"><table id="tr"></table></div><div class="bt"><button id="mas" type="button">Añadir tramo</button></div><div id="o-pro"></div></div></div></section>
+<section id="s-talud" hidden><div class="g"><div><h2>Dique en talud</h2><div class="fs" id="f-tal"></div></div><div id="o-tal"></div></div></section>
+<section id="s-cajones" hidden><div class="g"><div><h2>Dique de cajones</h2><div class="fs" id="f-caj"></div></div><div id="o-caj"></div></div></section>
+<section id="s-normativa" hidden><h2>Normativa y memoria</h2><div class="two"><div>
+<h3>Qué se aplica</h3><p>Las ROM son recomendaciones técnicas de Puertos del Estado, no una norma de obligado cumplimiento por sí mismas; pasan a exigirse cuando el pliego o el promotor las adoptan.</p>
+<table class="stack"><thead><tr><th>Documento</th><th>Uso aquí</th></tr></thead><tbody>
+<tr><td>ROM 0.0-01</td><td>Carácter de la obra, vida útil mínima, probabilidad de fallo y periodo de retorno.</td></tr>
+<tr><td>ROM 1.0-09</td><td>Agentes climáticos y modos de fallo de obras de abrigo.</td></tr>
+<tr><td>ROM 1.1-18</td><td>La más reciente para diques de abrigo; revisa y amplía las dos anteriores. Aquí solo su nivel básico: coeficiente global.</td></tr>
+<tr><td>ROM 0.5-05</td><td>Geotecnia. Tabla 4.7.2, dique vertical, pf ≈ 0,01, combinación fundamental: deslizamiento 1,1; vuelco plástico 1,2; hundimiento 1,5; estabilidad global 1,1.</td></tr></tbody></table>
+<p><a href="https://widispe.puertos.es/rom/storage/public/docROM/ROM%201_1-18.pdf">ROM 1.1-18 (PDF)</a> · <a href="https://bancodatos.puertos.es/BD/peticiones/Manual_Usuario_Descargaportus.pdf">Manual de descarga de Portus</a> · <a href="https://portus.puertos.es/">Portus</a></p>
+<h3>Qué no calcula</h3><p>Asientos, estabilidad global y hundimiento del terreno, licuefacción, socavación, cálculo estructural del cajón, agitación interior, sismo ni la evolución temporal del daño que pide la ROM 1.1-18. La difracción entra como coeficiente Kd. Es un predimensionamiento para estudiar: un proyecto real necesita modelo numérico y ensayo en modelo físico.</p></div><div>
+<h3>Puntos de los apuntes que conviene revisar</h3><ul style="padding-left:18px;max-width:72ch">
+<li><b>Rebase de Franco (Tema 4-II).</b> Aparece q/√(g·Hs). Dimensionalmente ha de ser q/√(g·Hs³), que es lo que se usa aquí.</li>
+<li><b>α2 de Goda (Tema 4-II).</b> Falta el cuadrado en (HD/d)². Sin él, la presión cambia.</li>
+<li><b>Ejemplo de Martín y Losada (Tema 3).</b> La presión pseudohidrostática (6,61) está en kN/m², porque incluye g, pero se combina con el peso en toneladas. Aquí todo va en kN.</li>
+<li><b>Ejemplo de Hudson, escollera.</b> KD = 4,5 figura como ola rota y 2,2 como no rota; en la tabla del SPM es al revés. Además usa γw = 1,0 en lugar de 1,025.</li>
+<li><b>Coeficiente 1,20.</b> Los apuntes lo atribuyen a las ROM; la ROM 0.5-05 diferencia por modo de fallo y combinación. Se comprueban los dos criterios.</li></ul>
+<h3>Lecturas de ábacos</h3><p>La figura 7-3 del SPM está digitalizada de los apuntes (error de lectura en torno al 3 %); 7-2 y 7-4 usan las expresiones de Weggel. Por eso Hb difiere unas décimas de una lectura a mano.</p></div></div>
+<h3>Memoria de cálculo</h3><p>Reúne datos, fórmulas, sustituciones y resultados de todos los apartados. El trabajo pide el desarrollo explicado: úsala para comprobar el tuyo, no como sustituto.</p><div class="bt"><button id="copia" type="button">Copiar memoria</button><button id="baja" type="button" hidden>Descargar memoria (.md)</button><button id="picos" type="button" hidden>Descargar temporales (.csv)</button><button id="cero" type="button">Restablecer datos</button><span id="msg" role="status" style="align-self:center"></span></div>
+<details><summary>Ver la memoria</summary><pre id="mem" class="scroll" style="white-space:pre-wrap;font-size:14px"></pre></details></section>
+</main>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){const h=c.closest('table').rows[0].cells[c.cellIndex];c.dataset.l=h?h.textContent:''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="costa.js"></script><script src="calc.js"></script><script src="app.js"></script>
+</body></html>
