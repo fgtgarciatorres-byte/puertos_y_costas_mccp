@@ -24,7 +24,7 @@ section{padding:26px 0 60px}section h2{margin-bottom:14px}.fig{overflow-x:auto}.
 .g{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:26px 38px;align-items:start}@media(max-width:860px){.g{grid-template-columns:minmax(0,1fr)}#s-emplazamiento .g>div:last-child{order:-1}}
 .fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:end}.fs .full{grid-column:1/-1}.fs label{font-size:14px;font-weight:500;display:block;line-height:1.25}.fs label input,.fs label select{margin-top:4px}.fs small,.nota{color:var(--mut);font-size:14px;font-weight:400}
 .k{display:flex;flex-wrap:wrap;gap:12px 34px;margin:12px 0}.k div{line-height:1.15}.k b{display:block;font:700 34px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}.k span{font-size:14px;color:var(--mut)}.k .m b{color:var(--mag)}
-.si{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}.av{background:light-dark(#fbe3f1,#3a1530);padding:10px 14px;margin:12px 0;max-width:none;border-radius:3px}
+.mgt{color:var(--mag)}.si{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}.av{background:light-dark(#fbe3f1,#3a1530);padding:10px 14px;margin:12px 0;max-width:none;border-radius:3px}
 svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:500 13px Barlow,sans-serif}svg .t{fill:var(--mut)}svg .mg{fill:var(--mag);font-weight:700}
 details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;padding:9px 0;min-height:44px}
 .bar{display:grid;grid-template-columns:minmax(90px,210px) minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:7px 0}.bar i{display:block;height:20px;background:var(--sea2)}.bar i.on{background:var(--mag)}.bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -36,7 +36,7 @@ details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;fo
 <nav aria-label="Apartados"><div class="w"><a href="#emplazamiento">Emplazamiento</a><a href="#clima">Clima marítimo</a><a href="#rotura">Propagación y rotura</a><a href="#talud">Dique en talud</a><a href="#cajones">Dique de cajones</a><a href="#normativa">Normativa y memoria</a></div></nav>
 <div id="res" aria-live="polite"><div class="w" id="resw"></div></div>
 <main class="w">
-<section id="s-emplazamiento"><div class="g"><div><h2>Dónde va la obra</h2><p>Toca el mapa o elige un puerto. Las boyas se ordenan por distancia al punto.</p><div class="fs" id="f-emp"></div><div id="cerca"></div></div><div><div class="bt"><button id="v-can" type="button">Canarias</button><button id="v-pen" type="button">Península y Baleares</button></div><svg id="mapa" role="img" aria-label="Mapa de boyas y emplazamiento"></svg><p class="nota">Costa: Natural Earth 1:10m. Posiciones de boyas y puertos aproximadas; no sirve para navegar ni replantear.</p><div id="pedir"></div></div></div></section>
+<section id="s-emplazamiento"><div class="g"><div><h2>Dónde va la obra</h2><p>Toca el mapa o elige un puerto. Las boyas se ordenan por distancia al punto.</p><div class="fs" id="f-emp"></div><div id="cerca"></div></div><div><div class="bt"><button id="v-gc" type="button">Gran Canaria</button><button id="v-can" type="button">Canarias</button><button id="v-pen" type="button">Península y Baleares</button></div><svg id="mapa" role="img" aria-label="Mapa de boyas y emplazamiento"></svg><p class="nota">Costa: Natural Earth 1:10m. Posiciones de boyas y puertos aproximadas; no sirve para navegar ni replantear.</p><div id="pedir"></div></div></div></section>
 <section id="s-clima" hidden><div class="g"><div><h2>Clima marítimo</h2><div class="fs" id="f-cli"></div><div id="carga"><h3>Fichero de Portus</h3><input type="file" id="fich" multiple accept=".csv,.txt,.dat,.tsv" aria-label="Ficheros de Portus"><p class="nota">Se admiten varios a la vez (otros periodos u otras variables). Se leen en tu navegador y no se envían a ningún sitio; al recargar la página hay que volver a cargarlos.</p><div class="bt"><button id="demo" type="button">Probar con serie sintética</button></div><div id="est"></div><div class="fs" id="f-col"></div></div><h3>Vida útil y riesgo</h3><div class="fs" id="f-rom"></div></div><div id="o-cli"></div></div></section>
 <section id="s-rotura" hidden><div class="g"><div><h2>Propagación y rotura</h2><div class="fs" id="f-pro"></div></div><div><h3 style="margin-top:0">Tramos de la obra</h3><div class="scroll"><table id="tr"></table></div><div class="bt"><button id="mas" type="button">Añadir tramo</button></div><div id="o-pro"></div></div></div></section>
 <section id="s-talud" hidden><div class="g"><div><h2>Dique en talud</h2><div class="fs" id="f-tal"></div></div><div id="o-tal"></div></div></section>
@@ -44,6 +44,7 @@ details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;fo
 <section id="s-normativa" hidden><h2>Normativa y memoria</h2><div class="two"><div>
 <h3>Qué se aplica</h3><p>Las ROM son recomendaciones técnicas de Puertos del Estado, no una norma de obligado cumplimiento por sí mismas; pasan a exigirse cuando el pliego o el promotor las adoptan.</p>
 <table class="stack"><thead><tr><th>Documento</th><th>Uso aquí</th></tr></thead><tbody>
+<tr><td>ROM 0.2-90 y 0.3-91</td><td>Riesgo admisible, vida útil y banda del 90 % del método de clase. Son anteriores a la ROM 0.0-01.</td></tr>
 <tr><td>ROM 0.0-01</td><td>Carácter de la obra, vida útil mínima, probabilidad de fallo y periodo de retorno.</td></tr>
 <tr><td>ROM 1.0-09</td><td>Agentes climáticos y modos de fallo de obras de abrigo.</td></tr>
 <tr><td>ROM 1.1-18</td><td>La más reciente para diques de abrigo; revisa y amplía las dos anteriores. Aquí solo su nivel básico: coeficiente global.</td></tr>
@@ -51,6 +52,7 @@ details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;fo
 <p><a href="https://widispe.puertos.es/rom/storage/public/docROM/ROM%201_1-18.pdf">ROM 1.1-18 (PDF)</a> · <a href="https://bancodatos.puertos.es/BD/peticiones/Manual_Usuario_Descargaportus.pdf">Manual de descarga de Portus</a> · <a href="https://portus.puertos.es/">Portus</a></p>
 <h3>Qué no calcula</h3><p>Asientos, estabilidad global y hundimiento del terreno, licuefacción, socavación, cálculo estructural del cajón, agitación interior, sismo ni la evolución temporal del daño que pide la ROM 1.1-18. La difracción entra como coeficiente Kd. Es un predimensionamiento para estudiar: un proyecto real necesita modelo numérico y ensayo en modelo físico.</p></div><div>
 <h3>Puntos de los apuntes que conviene revisar</h3><ul style="padding-left:18px;max-width:72ch">
+<li><b>Máximos mensuales de Portus (Bloque I).</b> El listado mensual da la mayor altura de cualquier dirección. Si ese máximo cae fuera del sector, se pierde el temporal que sí entraba. En el SIMAR 4038009 no cambia nada; en el 4040010 afecta a 6 años y Hs para 225 años pasa de 6,01 a 6,13 m. Con el fichero horario se evita.</li>
 <li><b>Rebase de Franco (Tema 4-II).</b> Aparece q/√(g·Hs). Dimensionalmente ha de ser q/√(g·Hs³), que es lo que se usa aquí.</li>
 <li><b>α2 de Goda (Tema 4-II).</b> Falta el cuadrado en (HD/d)². Sin él, la presión cambia.</li>
 <li><b>Ejemplo de Martín y Losada (Tema 3).</b> La presión pseudohidrostática (6,61) está en kN/m², porque incluye g, pero se combina con el peso en toneladas. Aquí todo va en kN.</li>
@@ -61,5 +63,5 @@ details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;fo
 <details><summary>Ver la memoria</summary><pre id="mem" class="scroll" style="white-space:pre-wrap;font-size:14px"></pre></details></section>
 </main>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){const h=c.closest('table').rows[0].cells[c.cellIndex];c.dataset.l=h?h.textContent:''}}).observe(document,{childList:true,subtree:true})</script>
-<script src="costa.js"></script><script src="calc.js"></script><script src="app.js"></script>
+<script src="costa.js"></script><script src="simar.js"></script><script src="calc.js"></script><script src="app.js"></script>
 </body></html>

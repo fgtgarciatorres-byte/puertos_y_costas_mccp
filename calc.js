@@ -64,6 +64,38 @@ function rom(ire, isa, V, reparto) {
   const vida = Math.max(V || 0, Vmin), pm = pu * reparto; return { Vmin, r, s, pu, vida, pm, Tr: 1 / (1 - (1 - pm) ** (1 / vida)) };
 }
 
+/* ---------- REET por máximos anuales (método de clase: Gumbel y Weibull–Goda) ---------- */
+const FDD = [{ k: 'g', n: 'Gumbel', C: 0, a1: .64, a2: 9, c: 0 }, { k: '2', n: 'Weibull C=2', C: 2, a1: 2.24, a2: 11.4, c: .5 }, { k: '1.4', n: 'Weibull C=1,4', C: 1.4, a1: 2.05, a2: 11.4, c: .4 }, { k: '1', n: 'Weibull C=1', C: 1, a1: 1.92, a2: 11.4, c: .3 }, { k: '0.75', n: 'Weibull C=0,75', C: .75, a1: 1.65, a2: 11.4, c: 0 }];
+const yTr = (C, T) => C ? Math.log(T) ** (1 / C) : -Math.log(-Math.log(1 - 1 / T));
+function ajustaFDD(H) { // recta Hs = A + B·y con las posiciones de dibujo de clase
+  const h = [...H].sort((a, b) => b - a), N = h.length, m = h.reduce((a, b) => a + b) / N, sd = Math.sqrt(h.reduce((a, b) => a + (b - m) ** 2, 0) / (N - 1));
+  return { N, m, sd, l: FDD.map(d => { const Y = h.map((_, i) => { const F = d.C ? 1 - (i + 1 - .2 - .27 / Math.sqrt(d.C)) / (N + .2 + .23 / Math.sqrt(d.C)) : 1 - (i + 1) / (N + 1); return d.C ? (-Math.log(1 - F)) ** (1 / d.C) : -Math.log(-Math.log(F)); }), my = Y.reduce((a, b) => a + b) / N; let xy = 0, xx = 0, yy = 0; h.forEach((v, i) => { xy += (Y[i] - my) * (v - m); xx += (Y[i] - my) ** 2; yy += (v - m) ** 2; }); const B = xy / xx; return { k: d.k, A: m - B * my, B, R2: xy * xy / xx / yy }; }) };
+}
+/* Hs y semibanda del 90 % (Goda, 1988) con λ = ν = 1 */
+function hsFDD(q, sd, N, T) { const d = FDD.find(x => x.k === q.k), y = yTr(d.C, T), a = d.a1 * Math.exp(d.a2 * N ** -1.3), s = Math.sqrt((1 + a * (y - d.c) ** 2) / N) * sd; return { y, H: q.A + q.B * y, s, d: 1.65 * s }; }
+const enArco = (d, a, b) => { const x = ((d % 360) + 360) % 360; return a <= b ? x >= a && x <= b : x >= a || x <= b; };
+function maxAnuales(S, a, b, cobMin) { // un máximo por año dentro del sector; descarta años con poca cobertura
+  const Y = new Map(); let y = 0, y1 = -Infinity, o = null; const porAno = 8766 / S.paso;
+  for (let i = 0; i < S.n; i++) { if (S.t[i] >= y1) { y = new Date(S.t[i]).getUTCFullYear(); y1 = Date.UTC(y + 1, 0, 1); o = Y.get(y) || { y, n: 0, h: 0, i: -1 }; Y.set(y, o); } if (S.hs[i] !== S.hs[i]) continue; o.n++; if (S.hs[i] > o.h && (a === null || (S.dir[i] === S.dir[i] && enArco(S.dir[i], a, b)))) { o.h = S.hs[i]; o.i = i; } }
+  const l = [...Y.values()].filter(o => o.i >= 0); return { ok: l.filter(o => o.n / porAno >= cobMin), no: l.filter(o => o.n / porAno < cobMin).map(o => o.y) };
+}
+/* Coeficientes direccionales de clase, de N en sentido horario; null: no figura en la memoria */
+const RUMBOS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+const CD = [.802, .758, .640, .527, .417, .401, .417, .343, .345, null, null, null, null, null, null, .945];
+/* Régimen medio y rosa a partir de la serie */
+const PS = [.01, .05, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95, .98, .99, .995, .999, .9999, 1];
+function resumen(S) {
+  const cl = [0, 1, 2, 3, 4, 99], fr = RUMBOS.map(() => [0, 0, 0, 0, 0]), su = RUMBOS.map(() => 0), mx = RUMBOS.map(() => 0), v = []; let n = 0;
+  for (let i = 0; i < S.n; i++) { const x = S.hs[i]; if (x !== x) continue; v.push(x); const d = S.dir[i]; if (d !== d) continue; n++; const k = Math.round((d % 360) / 22.5) % 16; let j = 0; while (x >= cl[j + 1]) j++; fr[k][j]++; su[k] += x; if (x > mx[k]) mx[k] = x; }
+  const M = regMedio(v); return { fr: n ? fr.map(a => a.map(x => x / n)) : null, tb: n ? fr.map((a, k) => { const m = a.reduce((x, y) => x + y); return { f: m / n, me: m ? su[k] / m : 0, mx: mx[k] }; }) : null, q: PS.map(p => M.q(p)), A: M.A, B: M.B, C: M.C, med: M.med, H12: M.H12 };
+}
+/* Gama de Tp: las tres clases de 1 s con más máximos mensuales del sector en cada rumbo */
+function gamaTp(S, a, b) {
+  const mes = new Map(); let k = '', t1 = -Infinity; for (let i = 0; i < S.n; i++) { if (S.t[i] >= t1) { const D = new Date(S.t[i]); k = D.getUTCFullYear() * 12 + D.getUTCMonth(); t1 = Date.UTC(D.getUTCFullYear(), D.getUTCMonth() + 1, 1); } if (S.hs[i] === S.hs[i] && S.tp[i] > 0 && S.dir[i] === S.dir[i] && enArco(S.dir[i], a, b)) { const m = mes.get(k); if (m === undefined || S.hs[i] > S.hs[m]) mes.set(k, i); } }
+  const T = {}, G = {}, num = {}; for (const i of mes.values()) { const r = RUMBOS[Math.round((S.dir[i] % 360) / 22.5) % 16], c = Math.round(S.tp[i]); num[r] = (num[r] || 0) + 1; (T[r] ??= {})[c] = (T[r][c] || 0) + 1; G[c] = (G[c] || 0) + 1; }
+  const tres = o => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => +x[0]).sort((x, y) => x - y), gama = {}; for (const r in T) if (num[r] >= 10 && Object.keys(T[r]).length >= 3) gama[r] = tres(T[r]); return { gama, gl: tres(G), num };
+}
+
 /* ---------- Rotura: ábacos del SPM ---------- */
 const X73 = [.0004, .0006, .001, .002, .004, .006, .01, .015].map(Math.log), M73 = [.02, .033, .05, .1];
 const Y73 = [[2.09, 1.87, 1.61, 1.335, 1.14, 1.055, .972, .94], [2.28, 2.015, 1.74, 1.435, 1.225, 1.13, 1.035, .98], [2.42, 2.14, 1.84, 1.55, 1.285, 1.18, 1.062, 1.005], [2.53, 2.265, 1.97, 1.62, 1.365, 1.24, 1.108, 1.035]];
@@ -285,5 +317,5 @@ function sintetica() { // 12 años horarios, solo para probar la lectura; NO son
     o.push(`${D.getUTCFullYear()} ${q(D.getUTCMonth() + 1)} ${q(D.getUTCDate())} ${q(D.getUTCHours())}\t` + (nul ? '-9999.9\t-9999.9\t-9999.9\t-9999.9' : `${h.toFixed(2)}\t${(tp * .74).toFixed(2)}\t${tp.toFixed(2)}\t${dir.toFixed(0)}`)); }
   return o.join('\n');
 }
-const API = { g, f, fe, interp, L0, onda, snell, weibullMV, Fw, Pa, Hret, banda, pot, ajusteTp, regMedio, rom, fig73, wegA, wegB, hbSPM, hbGoda, h0equiv, TAB, coef, rotura, godaSurf, PIEZAS, KD, manto, seccion, funcional, espaldon, tanimoto, goda, sainflou, cajon, naval, navalOpt, estab, franco, parsePortus, unir, roles, serie, enSector, sintetica };
+const API = { FDD, yTr, ajustaFDD, hsFDD, maxAnuales, enArco, RUMBOS, CD, resumen, gamaTp, PS, g, f, fe, interp, L0, onda, snell, weibullMV, Fw, Pa, Hret, banda, pot, ajusteTp, regMedio, rom, fig73, wegA, wegB, hbSPM, hbGoda, h0equiv, TAB, coef, rotura, godaSurf, PIEZAS, KD, manto, seccion, funcional, espaldon, tanimoto, goda, sainflou, cajon, naval, navalOpt, estab, franco, parsePortus, unir, roles, serie, enSector, sintetica };
 if (typeof module !== 'undefined') module.exports = API;

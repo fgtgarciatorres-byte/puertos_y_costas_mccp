@@ -7,7 +7,7 @@ Herramienta web para estudiar Puertos y Costas: clima marítimo, propagación y 
 ## Uso
 
 1. Elige el emplazamiento en el mapa.
-2. En *Clima marítimo*, usa un ajuste extremal publicado o carga un fichero de [Portus](https://portus.puertos.es/). El fichero se procesa en el navegador y no se envía a ningún servidor.
+2. En *Clima marítimo*, usa los puntos SIMAR ya calculados frente a Telde, un ajuste publicado de una boya, o carga un fichero de [Portus](https://portus.puertos.es/). El fichero se procesa en el navegador y no se envía a ningún servidor.
 3. Define los tramos en *Propagación y rotura* y revisa los apartados de talud y cajones.
 4. Descarga la memoria en *Normativa y memoria*.
 
@@ -18,13 +18,14 @@ Herramienta web para estudiar Puertos y Costas: clima marítimo, propagación y 
 | `index.html` | Estructura y estilos |
 | `calc.js` | Motor de cálculo, sin interfaz |
 | `app.js` | Formularios, mapa, gráficos y memoria |
+| `simar.js` | Resultados de los puntos SIMAR 4038009 y 4040010 (ajustes y estadísticas, sin las series) |
 | `costa.js` | Línea de costa simplificada |
 
 No necesita compilación ni servidor.
 
 ## Datos
 
-- Ajustes extremales: informes de Puertos del Estado. Sus condiciones no permiten ceder a terceros las series descargadas: no las subas a este repositorio.
+- Series SIMAR y ajustes extremales de boyas: Puertos del Estado. Sus condiciones no permiten ceder a terceros las series descargadas: no las subas a este repositorio.
 - Costa: Natural Earth 1:10m, dominio público.
 
 ## Límites
