@@ -18,6 +18,7 @@ Herramienta web para estudiar Puertos y Costas: clima marítimo, propagación y 
 | `index.html` | Estructura y estilos |
 | `calc.js` | Motor de cálculo, sin interfaz |
 | `app.js` | Formularios, mapa, gráficos y memoria |
+| `anima.js` | Escenas animadas (canvas). Leen los resultados y no modifican el cálculo |
 | `simar.js` | Resultados de los puntos SIMAR 4038009 y 4040010 (ajustes y estadísticas, sin las series) |
 | `costa.js` | Línea de costa simplificada |
 
@@ -28,6 +29,10 @@ No necesita compilación ni servidor.
 - Series SIMAR y ajustes extremales de boyas: Puertos del Estado. Sus condiciones no permiten ceder a terceros las series descargadas: no las subas a este repositorio.
 - Batimetría de Salinetas: perfil deducido del Modelo Topobatimétrico (Gobierno de Canarias, GRAFCAN) y de EMODnet Bathymetry (datos del IHM). Error de 2 a 3 m; no sustituye a un levantamiento.
 - Costa: Natural Earth 1:10m, dominio público.
+
+## Animaciones
+
+Altura y longitud de ola, zona de rotura, pesos, remonte, presiones, calado y coeficientes de seguridad salen del cálculo. La espuma, la forma de la voluta, qué bloque cae y la velocidad de los movimientos son ilustrativos: no es una simulación de fluidos. Con «reducir movimiento» activado en el sistema, arrancan en pausa.
 
 ## Límites
 
